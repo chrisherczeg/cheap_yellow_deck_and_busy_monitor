@@ -1,10 +1,16 @@
 #include <Arduino.h>
+#ifdef CYD_EMULATOR
+#include <TFT_eSPI.h>
+#else
 #include <LovyanGFX.hpp>
-#include <NimBLEDevice.h>
+#endif
 #include <Preferences.h>
+#ifndef CYD_EMULATOR
+#include <NimBLEDevice.h>
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
+#endif
 
 #include "config.h"
 
@@ -24,6 +30,90 @@ struct StatusPacket {
   uint8_t busy;
 };
 
+#ifdef CYD_EMULATOR
+class CydDisplay : public TFT_eSPI {
+public:
+  void setBrightness(uint8_t) {}
+
+  bool getTouch(int32_t* x, int32_t* y) {
+    if (digitalRead(36) == HIGH) {
+      return false;
+    }
+
+    digitalWrite(33, LOW);
+    delayMicroseconds(2);
+    const uint16_t z1 = readChannel(0xB1);
+    const uint16_t z2 = readChannel(0xC1);
+    if (static_cast<int32_t>(z1) + 4095 - static_cast<int32_t>(z2) < 350) {
+      readChannel(0x90);
+      digitalWrite(33, HIGH);
+      return false;
+    }
+
+    const uint16_t rawShort = readChannel(0xD1);
+    const uint16_t rawLong = readChannel(0x91);
+    readChannel(0x90);
+    digitalWrite(33, HIGH);
+
+    *x = constrain(
+        map(static_cast<long>(rawLong), 200, 3700, 0, SCREEN_WIDTH - 1), 0, SCREEN_WIDTH - 1);
+    *y = constrain(
+        map(static_cast<long>(rawShort), 240, 3800, 0, SCREEN_HEIGHT - 1),
+        0,
+        SCREEN_HEIGHT - 1);
+    return true;
+  }
+
+  void beginTouch() {
+    pinMode(25, OUTPUT);
+    pinMode(32, OUTPUT);
+    pinMode(39, INPUT);
+    pinMode(33, OUTPUT);
+    pinMode(36, INPUT);
+    digitalWrite(25, LOW);
+    digitalWrite(32, LOW);
+    digitalWrite(33, HIGH);
+  }
+
+private:
+  static uint16_t readChannel(uint8_t command) {
+    uint16_t result = 0;
+    digitalWrite(25, LOW);
+    for (int8_t bit = 7; bit >= 0; --bit) {
+      digitalWrite(32, (command >> bit) & 1);
+      delayMicroseconds(1);
+      digitalWrite(25, HIGH);
+      delayMicroseconds(1);
+      digitalWrite(25, LOW);
+    }
+
+    digitalWrite(32, LOW);
+    delayMicroseconds(2);
+    digitalWrite(25, HIGH);
+    delayMicroseconds(1);
+    digitalWrite(25, LOW);
+    delayMicroseconds(1);
+
+    for (int8_t bit = 11; bit >= 0; --bit) {
+      digitalWrite(25, HIGH);
+      delayMicroseconds(1);
+      if (digitalRead(39) == HIGH) {
+        result |= 1U << bit;
+      }
+      digitalWrite(25, LOW);
+      delayMicroseconds(1);
+    }
+
+    for (uint8_t bit = 0; bit < 3; ++bit) {
+      digitalWrite(25, HIGH);
+      delayMicroseconds(1);
+      digitalWrite(25, LOW);
+      delayMicroseconds(1);
+    }
+    return result;
+  }
+};
+#else
 class CydDisplay : public lgfx::LGFX_Device {
 public:
   CydDisplay() {
@@ -70,22 +160,28 @@ private:
   lgfx::Panel_ILI9341 panel_;
   lgfx::Touch_XPT2046 touch_;
 };
+#endif
 
 const char* const ACTION_LABELS[4] = {"ChatGPT", "Claude", "Writing Desk", "Screenshot"};
 const uint16_t ACTION_COLORS[4] = {TFT_DARKGREEN, TFT_ORANGE, TFT_PURPLE, TFT_BLUE};
 
 CydDisplay display;
 Preferences preferences;
+#ifndef CYD_EMULATOR
 NimBLECharacteristic* buttonCharacteristic = nullptr;
+#endif
 bool myBusy = false;
 bool partnerBusy = false;
 bool peerConfigured = false;
+#ifndef CYD_EMULATOR
 bool bleConnected = false;
+#endif
 uint32_t myRevision = 0;
 uint32_t partnerRevision = 0;
 uint32_t lastTouchAt = 0;
 volatile bool statusChanged = false;
 
+#ifndef CYD_EMULATOR
 bool macIsUnconfigured(const uint8_t mac[6]) {
   for (size_t index = 0; index < 6; ++index) {
     if (mac[index] != 0) {
@@ -94,6 +190,7 @@ bool macIsUnconfigured(const uint8_t mac[6]) {
   }
   return true;
 }
+#endif
 
 uint16_t blendColor(uint16_t base) {
   return base;
@@ -144,9 +241,20 @@ void drawScreen() {
   display.fillRect(0, 221, SCREEN_WIDTH, 19, TFT_BLACK);
   display.setTextSize(1);
   display.setTextColor(peerConfigured ? TFT_GREEN : TFT_YELLOW);
+#ifdef CYD_EMULATOR
+  display.drawString("RADIO OFF (EMU)", 8, 226);
+#else
   display.drawString(peerConfigured ? "PAIR OK" : "SET PEER MAC", 8, 226);
+#endif
+#ifndef CYD_EMULATOR
   display.setTextColor(bleConnected ? TFT_CYAN : TFT_DARKGREY);
   display.drawRightString(bleConnected ? "BLE CONNECTED" : "BLE READY", 312, 226);
+#else
+  display.setTextColor(TFT_DARKGREY);
+  display.setTextDatum(MR_DATUM);
+  display.drawString("TOUCH + DISPLAY", 312, 226);
+  display.setTextDatum(TL_DATUM);
+#endif
   display.setTextColor(TFT_WHITE);
 }
 
@@ -158,6 +266,10 @@ void saveStatus() {
 }
 
 void sendStatus() {
+#ifdef CYD_EMULATOR
+  Serial.printf("EMU status: %s\n", myBusy ? "BUSY" : "FREE");
+  return;
+#else
   if (!peerConfigured) {
     return;
   }
@@ -168,6 +280,7 @@ void sendStatus() {
   if (result != ESP_OK) {
     Serial.printf("ESP-NOW send failed: %s\n", esp_err_to_name(result));
   }
+#endif
 }
 
 void setMyBusy(bool nextBusy) {
@@ -182,6 +295,7 @@ void setMyBusy(bool nextBusy) {
   sendStatus();
 }
 
+#ifndef CYD_EMULATOR
 void onReceive(const esp_now_recv_info_t*, const uint8_t* data, int length) {
   if (length != sizeof(StatusPacket)) {
     return;
@@ -198,16 +312,23 @@ void onReceive(const esp_now_recv_info_t*, const uint8_t* data, int length) {
   saveStatus();
   statusChanged = true;
 }
+#endif
 
 void emitButton(uint8_t buttonId) {
+#ifdef CYD_EMULATOR
+  Serial.printf("EMU action: button %u\n", buttonId);
+  return;
+#else
   if (!buttonCharacteristic) {
     return;
   }
   buttonCharacteristic->setValue(&buttonId, 1);
   buttonCharacteristic->notify();
   Serial.printf("BLE action: button %u\n", buttonId);
+#endif
 }
 
+#ifndef CYD_EMULATOR
 class BleServerCallbacks : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer*, NimBLEConnInfo&) override {
     bleConnected = true;
@@ -259,6 +380,7 @@ void setupEspNow() {
     }
   }
 }
+#endif
 
 void handleTouch() {
   const uint32_t now = millis();
@@ -271,6 +393,9 @@ void handleTouch() {
   if (!display.getTouch(&x, &y) || x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) {
     return;
   }
+#ifdef CYD_EMULATOR
+  Serial.printf("EMU touch: %ld, %ld\n", static_cast<long>(x), static_cast<long>(y));
+#endif
   lastTouchAt = now;
 
   if (x >= 171 && y >= 110 && y < 212) {
@@ -292,6 +417,9 @@ void setup() {
   digitalWrite(21, HIGH);
 
   display.init();
+#ifdef CYD_EMULATOR
+  display.beginTouch();
+#endif
   display.setRotation(1);
   display.setBrightness(255);
   display.setTextFont(1);
@@ -302,14 +430,20 @@ void setup() {
   partnerBusy = preferences.getBool("partnerBusy", false);
   partnerRevision = preferences.getUInt("partnerRevision", 0);
 
+  #ifndef CYD_EMULATOR
   setupEspNow();
   setupBluetooth();
+  #endif
   drawScreen();
   delay(250);
   sendStatus();
 
+#ifdef CYD_EMULATOR
+  Serial.println("CYD emulator firmware ready; radio intentionally disabled");
+#else
   Serial.print("CYD Wi-Fi MAC: ");
   Serial.println(WiFi.macAddress());
+#endif
 }
 
 void loop() {

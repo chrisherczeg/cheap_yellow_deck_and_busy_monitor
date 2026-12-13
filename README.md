@@ -24,6 +24,87 @@ Run its tests with:
 npm test
 ```
 
+## Run the compiled firmware in CYD-Emulator
+
+The browser simulator is useful for the paired-device experience, while
+[CYD-Emulator](https://github.com/Wontfallo/CYD-Emulator) boots the actual ESP32
+machine code and emulates the ILI9341 display, XPT2046 touch controller, UART,
+NVS, backlight, and button peripherals.
+
+The upstream CYD-Emulator release currently distributes a Windows 64-bit QEMU
+core. This project pins the native Linux/macOS port while its
+[upstream pull request](https://github.com/Wontfallo/CYD-Emulator/pull/1) is
+reviewed.
+
+On macOS or Linux:
+
+```sh
+tools/run-cyd-emulator.sh
+```
+
+The first run builds PICSimLab's ESP32 QEMU fork and may take several minutes.
+On macOS, install the build dependencies with:
+
+```sh
+brew install meson ninja pkgconf libgcrypt glib pixman
+```
+
+The script accepts an optional ELF path:
+
+```sh
+tools/run-cyd-emulator.sh .pio/build/cyd-emulator/firmware.elf
+```
+
+After the live display opens, exercise a status toggle and an action tile with:
+
+```sh
+tools/test-cyd-emulator.sh
+```
+
+On Windows, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\run-cyd-emulator.ps1
+```
+
+The Windows script:
+
+1. Builds the `cyd-emulator` PlatformIO environment.
+2. Downloads a pinned local copy of CYD-Emulator when needed.
+3. Accepts `.pio\build\cyd-emulator\firmware.elf` as the build to identify.
+4. Flashes the `bootloader.bin`, `partitions.bin`, and `firmware.bin` generated
+   beside that ELF into an emulated ESP32.
+5. Opens the interactive emulator display.
+
+An ELF is not itself a flash image, so it cannot be loaded directly into the
+virtual flash chip. Its sibling `.bin` files contain the real machine code
+executed by QEMU; the ELF remains the request/debug artifact used by the script.
+
+The emulator build deliberately omits BLE and ESP-NOW startup because CYD-Emulator
+does not currently emulate Bluetooth or ESP-NOW. The display initialization,
+LovyanGFX drawing, XPT2046 touch decoding, hit testing, debounce, status
+transitions, and NVS persistence are still the real firmware implementation.
+
+After the live view is running, a deterministic smoke test can toggle **MY
+STATUS**, press an action tile, and capture serial output:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\test-cyd-emulator.ps1
+```
+
+The native port replaces the Windows DLL with a shared library and uses the same
+PICSimLab ESP32 QEMU core. The underlying source workflow is:
+
+```sh
+cyd-emu/core/build.sh
+cyd-emu/tools/build-qemu-posix.sh
+cyd-emu/cydemu.sh flash .pio/build/cyd-emulator --board esp32-2432s028r
+```
+
+The emulator-specific firmware uses TFT_eSPI and bit-banged XPT2046 input because
+that combination is end-to-end tested by CYD-Emulator. The production target
+keeps LovyanGFX and the hardware SPI touch path.
+
 ## Hardware
 
 This build targets the common 2.8-inch `ESP32-2432S028R` CYD with an ILI9341 display and XPT2046 touch controller. The two CYDs should use the same board revision.
