@@ -203,6 +203,19 @@ void drawCenteredText(const String& text, int16_t x, int16_t y, int16_t width, u
   display.setTextDatum(TL_DATUM);
 }
 
+void drawCenteredLines(
+    const char* first,
+    const char* second,
+    int16_t x,
+    int16_t y,
+    int16_t width,
+    uint8_t textSize) {
+  drawCenteredText(first, x, y - 6, width, textSize);
+  if (second) {
+    drawCenteredText(second, x, y + 6, width, textSize);
+  }
+}
+
 void drawScreen() {
   display.fillScreen(TFT_BLACK);
   display.setTextColor(TFT_WHITE, TFT_BLACK);
@@ -220,21 +233,24 @@ void drawScreen() {
     display.fillRoundRect(x, y, tileWidth, tileHeight, 8, blendColor(ACTION_COLORS[index]));
     display.setTextColor(TFT_WHITE);
     drawCenteredText(String(index + 1), x, y + 34, tileWidth, 3);
-    drawCenteredText(ACTION_LABELS[index], x, y + 73, tileWidth, 1);
+    if (index == 2) {
+      drawCenteredLines("WRITING", "DESK", x, y + 73, tileWidth, 1);
+    } else {
+      drawCenteredText(ACTION_LABELS[index], x, y + 73, tileWidth, 1);
+    }
   }
 
   display.drawFastVLine(DECK_WIDTH, 0, SCREEN_HEIGHT, TFT_DARKGREY);
   const uint16_t partnerColor = partnerBusy ? TFT_RED : TFT_DARKGREEN;
   display.fillRoundRect(171, 8, 137, 94, 12, partnerColor);
   display.setTextColor(TFT_WHITE);
-  drawCenteredText("PARTNER STATUS", 171, 28, 137, 1);
+  drawCenteredLines("PARTNER", "STATUS", 171, 25, 137, 1);
   drawCenteredText(partnerBusy ? "BUSY" : "FREE", 171, 61, 137, 3);
-  drawCenteredText("read only", 171, 88, 137, 1);
 
   const uint16_t myColor = myBusy ? TFT_RED : TFT_DARKGREEN;
   display.fillRoundRect(171, 110, 137, 102, 12, myColor);
   display.setTextColor(TFT_WHITE);
-  drawCenteredText("MY STATUS", 171, 131, 137, 1);
+  drawCenteredLines("MY", "STATUS", 171, 130, 137, 1);
   drawCenteredText(myBusy ? "BUSY" : "FREE", 171, 164, 137, 3);
   drawCenteredText("tap to change", 171, 198, 137, 1);
 

@@ -30,7 +30,7 @@ function renderAvailability() {
     partnerPanel.classList.toggle("free", !status.partnerBusy);
     partnerPanel.setAttribute("aria-label", `Partner status is ${status.partnerLabel}. Read only.`);
     partnerPanel.innerHTML = `
-      <span class="availability-label">PARTNER STATUS</span>
+      <span class="availability-label">PARTNER<br>STATUS</span>
       <span class="availability-status">${status.partnerLabel}</span>
     `;
 
@@ -39,7 +39,7 @@ function renderAvailability() {
     ownButton.setAttribute("aria-pressed", String(status.ownBusy));
     ownButton.setAttribute("aria-label", `My status is ${status.ownLabel}. Tap to toggle.`);
     ownButton.innerHTML = `
-      <span class="availability-label">MY STATUS</span>
+      <span class="availability-label">MY<br>STATUS</span>
       <span class="availability-status">${status.ownLabel}</span>
       <span class="availability-hint">tap to change</span>
     `;

@@ -168,6 +168,11 @@ main {
   transform: scale(0.96);
 }
 
+.tile-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .tile-icon {
   display: grid;
   width: 2rem;
@@ -260,9 +265,12 @@ main {
 }
 
 .availability-label {
+  display: block;
   font-size: clamp(0.42rem, 0.75vw, 0.58rem);
   font-weight: 800;
   letter-spacing: 0.13em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .availability-status {
