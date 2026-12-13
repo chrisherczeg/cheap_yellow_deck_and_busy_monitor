@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10141d">
+    <title>CYD Stream Deck + Busy Monitor</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">CHEAP YELLOW DISPLAY</p>
+        <h1>Stream Deck + Busy Monitor</h1>
+        <p class="subtitle">A 320 × 240 CYD simulator for work-from-home pairs.</p>
+      </div>
+      <button id="reset-button" class="reset-button" type="button">Reset pair</button>
+    </header>
+
+    <main>
+      <section class="simulators" aria-label="Paired CYD simulators">
+        <article class="device" data-device="alex">
+          <div class="device-heading">
+            <div>
+              <span class="device-number">CYD 01</span>
+              <h2>Alex's desk</h2>
+            </div>
+            <span class="connection"><i></i> PAIRED</span>
+          </div>
+          <div class="cyd-case">
+            <div class="cyd-display" role="application" aria-label="Alex's CYD screen">
+              <div class="deck" aria-label="Stream deck actions"></div>
+              <div class="status-panels">
+                <div class="availability partner-availability" aria-label="Partner's status"></div>
+                <button class="availability my-availability" type="button" aria-label="Toggle my availability"></button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="pair-link" aria-hidden="true">
+          <span></span><b>ESP-NOW</b><span></span>
+        </div>
+
+        <article class="device" data-device="sam">
+          <div class="device-heading">
+            <div>
+              <span class="device-number">CYD 02</span>
+              <h2>Sam's desk</h2>
+            </div>
+            <span class="connection"><i></i> PAIRED</span>
+          </div>
+          <div class="cyd-case">
+            <div class="cyd-display" role="application" aria-label="Sam's CYD screen">
+              <div class="deck" aria-label="Stream deck actions"></div>
+              <div class="status-panels">
+                <div class="availability partner-availability" aria-label="Partner's status"></div>
+                <button class="availability my-availability" type="button" aria-label="Toggle my availability"></button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="event-panel" aria-labelledby="event-title">
+        <div class="panel-title">
+          <div>
+            <p class="eyebrow">COMPANION PREVIEW</p>
+            <h2 id="event-title">BLE action events</h2>
+          </div>
+          <span class="ble-badge">BLUETOOTH LE</span>
+        </div>
+        <div id="event-list" class="event-list" aria-live="polite">
+          <p class="empty-state">Tap a deck tile to preview its button ID.</p>
+        </div>
+      </section>
+    </main>
+
+    <template id="deck-template">
+      <button class="deck-button" data-action="chatgpt" data-button-id="1" type="button">
+        <span class="tile-icon tile-icon--chatgpt">◎</span>
+        <span>ChatGPT</span>
+      </button>
+      <button class="deck-button" data-action="claude" data-button-id="2" type="button">
+        <span class="tile-icon tile-icon--claude">✳</span>
+        <span>Claude</span>
+      </button>
+      <button class="deck-button" data-action="desk" data-button-id="3" type="button">
+        <span class="tile-icon tile-icon--desk">▦</span>
+        <span>Writing Desk</span>
+      </button>
+      <button class="deck-button" data-action="screenshot" data-button-id="4" type="button">
+        <span class="tile-icon tile-icon--screenshot">◰</span>
+        <span>Screenshot</span>
+      </button>
+    </template>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

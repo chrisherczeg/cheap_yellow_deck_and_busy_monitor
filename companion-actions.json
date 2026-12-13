@@ -1,0 +1,16 @@
+{
+  "1": [
+    ["open", "-a", "ChatGPT"]
+  ],
+  "2": [
+    ["open", "-a", "Claude"]
+  ],
+  "3": [
+    ["open", "-a", "Microsoft Word"],
+    ["open", "-a", "Notion"],
+    ["open", "-a", "Asana"]
+  ],
+  "4": [
+    ["screencapture", "-i", "-c"]
+  ]
+}
