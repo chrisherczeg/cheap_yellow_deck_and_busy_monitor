@@ -68,8 +68,14 @@ if [[ ! -f "$qemu_library" ]]; then
   "$cydemu_root/tools/build-qemu-posix.sh"
 fi
 
-CYDEMU_STATE="$repository_root/.cydemu/state" \
+state_dir="$repository_root/.cydemu/state"
+CYDEMU_STATE="$state_dir" \
+  "$cydemu_root/cydemu.sh" --instance cyd-deck stop >/dev/null 2>&1 || true
+CYDEMU_STATE="$state_dir" \
+  "$cydemu_root/cydemu.sh" --instance cyd-deck start \
+  --board esp32-2432s028r --no-wifi
+CYDEMU_STATE="$state_dir" \
   "$cydemu_root/cydemu.sh" --instance cyd-deck flash \
   "$build_directory" --board esp32-2432s028r
-CYDEMU_STATE="$repository_root/.cydemu/state" \
+CYDEMU_STATE="$state_dir" \
   "$cydemu_root/cydemu.sh" --instance cyd-deck view
