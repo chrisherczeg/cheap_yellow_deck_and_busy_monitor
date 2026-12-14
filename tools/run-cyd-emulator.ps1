@@ -4,6 +4,9 @@ param(
     [string]$ElfPath = ".pio\build\cyd-emulator\firmware.elf",
 
     [Parameter()]
+    [string]$Environment = "cyd-emulator",
+
+    [Parameter()]
     [string]$EmulatorVersion = "v0.1.0",
 
     [Parameter()]
@@ -25,7 +28,7 @@ if (-not (Get-Command "pio" -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "Building emulator firmware..." -ForegroundColor Cyan
-& pio run -e cyd-emulator
+& pio run -e $Environment
 if ($LASTEXITCODE -ne 0) {
     throw "PlatformIO build failed."
 }

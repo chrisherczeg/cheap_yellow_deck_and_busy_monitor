@@ -3,6 +3,7 @@ set -euo pipefail
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 elf_path="${1:-.pio/build/cyd-emulator/firmware.elf}"
+environment="${PIOENV:-${CYDEMU_ENVIRONMENT:-cyd-emulator}}"
 emulator_revision="${CYDEMU_REVISION:-f85c98901f0d4cb4908c73dccabfa978f8f45f6d}"
 emulator_repository="${CYDEMU_REPOSITORY:-https://github.com/chrisherczeg/CYD-Emulator.git}"
 emulator_dir="${CYDEMU_DIR:-$repository_root/.cydemu/native-source}"
@@ -29,7 +30,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   fi
 fi
 
-pio run -e cyd-emulator
+pio run -e "$environment"
 
 resolved_elf="$(cd "$(dirname "$elf_path")" && pwd)/$(basename "$elf_path")"
 build_directory="$(dirname "$resolved_elf")"

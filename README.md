@@ -9,6 +9,14 @@ A complete project for an **ESP32-2432S028R Cheap Yellow Display** (CYD):
 - Configurable Windows app launch/focus profiles, plus direct smiley/heart messages between CYDs.
 - A browser simulator showing two paired CYDs.
 
+## Agent-guided setup
+
+Point a coding agent at [`AGENT_RUNBOOK.md`](AGENT_RUNBOOK.md). It guides the
+agent through asking what kind of CYD setup you want, collecting app/peer/emoji
+and quiet-hour choices, previewing the firmware in an emulator, handling
+Micro-USB/USB-C detection problems, identifying each board by MAC, and
+verifying the completed hardware setup.
+
 ## Browser simulator
 
 The simulator needs no dependencies:
@@ -66,6 +74,14 @@ On Windows, run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\run-cyd-emulator.ps1
+```
+
+To preview labels and colors from local app-deck configuration, use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\run-cyd-emulator.ps1 `
+  -Environment cyd-emulator-preview `
+  -ElfPath .pio\build\cyd-emulator-preview\firmware.elf
 ```
 
 The Windows script:
