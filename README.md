@@ -40,6 +40,10 @@ The browser simulator is useful for the paired-device experience, while
 machine code and emulates the ILI9341 display, XPT2046 touch controller, UART,
 NVS, backlight, and button peripherals.
 
+The generic app-deck layout can be previewed before touching hardware:
+
+![Generic app-deck firmware running in CYD-Emulator](docs/images/generic-app-deck-emulator.png)
+
 The upstream CYD-Emulator release currently distributes a Windows 64-bit QEMU
 core. This project pins the native Linux/macOS port while its
 [upstream pull request](https://github.com/Wontfallo/CYD-Emulator/pull/1) is
