@@ -1,0 +1,13 @@
+{
+  "editor": {
+    "label": "Text editor",
+    "process_names": ["notepad.exe"],
+    "command": ["notepad.exe"]
+  },
+  "calculator": {
+    "label": "Calculator",
+    "process_names": ["CalculatorApp.exe", "Calculator.exe", "ApplicationFrameHost.exe"],
+    "title_pattern": "Calculator",
+    "command": ["calc.exe"]
+  }
+}

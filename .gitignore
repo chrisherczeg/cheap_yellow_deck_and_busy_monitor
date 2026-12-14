@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 .cydemu/
+platformio.local.ini
+include/config.local.h
+*.local.json
